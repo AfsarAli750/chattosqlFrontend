@@ -133,15 +133,21 @@ export default function Home() {
   async function connectDatabase(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try {
-      await request("/query/database", { db_url: databaseUrl, database_name: databaseName });
-      const savedDatabaseList = await request("/query/");
-      const connections = parseConnections(savedDatabaseList);
-      setDatabases(connections);
-      const added = connections.find((connection) => connection.name === databaseName);
-      setSelectedDatabaseId(added?.id ?? connections[0]?.id ?? null);
-      setSavedConnections(connections.length);
+      const saved = await request("/query/database", {
+        db_url: databaseUrl.trim(),
+        database_name: databaseName.trim(),
+      }) as { id?: number };
+      if (!Number.isInteger(saved.id) || (saved.id ?? 0) < 1) {
+        throw new Error("The database was submitted, but the server did not return a valid connection ID.");
+      }
+      const added = { id: saved.id as number, name: databaseName.trim() || `Database ${saved.id}` };
+      setDatabases((current) => [added, ...current.filter((connection) => connection.id !== added.id)]);
+      setSelectedDatabaseId(added.id);
+      setSavedConnections((count) => count + 1);
       window.localStorage.setItem(`queryly:database-connected:${email.toLowerCase()}`, "true");
-      setConnected(connections.length > 0); setShowConnection(false);
+      setConnected(true);
+      setDatabaseName(""); setDatabaseUrl("");
+      setShowConnection(false);
     }
     catch (e) { setError(e instanceof Error ? e.message : "Could not save database connection"); }
     finally { setBusy(false); }
