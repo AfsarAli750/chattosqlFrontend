@@ -134,12 +134,12 @@ export function DatabaseDialog({
             type="password"
             value={databaseUrl}
             onChange={(event) => onDatabaseUrlChange(event.target.value)}
-            placeholder="postgresql://user:password@host:5432/database"
+            placeholder="postgresql+psycopg://user:password@host:5432/database"
             autoComplete="off"
             required
             disabled={busy}
           />
-          <div className="url-hint"><ShieldCheck size={14} /> Your URL is stored securely and linked to your account.</div>
+          <div className="url-hint"><ShieldCheck size={14} /> Use a full SQLAlchemy URL, such as PostgreSQL or sqlite:///./database.db.</div>
           {error && <InlineError message={error} />}
           <button className="primary-button modal-submit" disabled={busy}>
             {busy ? "Saving..." : "Save connection"}<ArrowRight size={16} />

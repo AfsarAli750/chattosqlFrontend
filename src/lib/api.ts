@@ -42,6 +42,9 @@ export async function request(path: string, body?: unknown): Promise<unknown> {
 
     if (detail !== undefined) throw new Error(typeof detail === "object" ? JSON.stringify(detail) : String(detail));
     if (responseText.trim()) throw new Error(responseText.trim().slice(0, 1000));
+    if (response.status === 422) {
+      throw new Error("The server rejected the request (422). Check the required fields and try again.");
+    }
     throw new Error(`Request failed (${response.status})`);
   }
 

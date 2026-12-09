@@ -96,12 +96,24 @@ export default function Home() {
 
   async function connectDatabase(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
     setError("");
+
+    const trimmedDatabaseName = databaseName.trim();
+    const trimmedDatabaseUrl = databaseUrl.trim();
+    if (!trimmedDatabaseName) {
+      setError("Enter a name for this connection.");
+      return;
+    }
+    if (!/^[a-z][a-z\d+.-]*:\/\/\S+$/i.test(trimmedDatabaseUrl)) {
+      setError("Enter a full SQLAlchemy URL, such as postgresql+psycopg://... or sqlite:///...");
+      return;
+    }
+
+    setBusy(true);
     try {
       const response = await request("/query/database", {
-        db_url: databaseUrl.trim(),
-        database_name: databaseName.trim(),
+        db_url: trimmedDatabaseUrl,
+        database_name: trimmedDatabaseName,
       });
       if (!response || typeof response !== "object" || !("id" in response)) {
         throw new Error("The server did not return a valid connection ID.");
@@ -109,7 +121,7 @@ export default function Home() {
 
       const connection = parseConnections([{
         id: response.id,
-        name: databaseName.trim(),
+        name: trimmedDatabaseName,
       }])[0];
       if (!connection) throw new Error("The server did not return a valid connection ID.");
 
