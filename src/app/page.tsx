@@ -22,7 +22,12 @@ type SpeechRecognitionLike = {
 
 async function request(path: string, body?: unknown) {
   const hasBody = body !== undefined;
-  const response = await fetch(`${API}${path}`, { method: hasBody ? "POST" : "GET", credentials: "include", headers: hasBody ? { "Content-Type": "application/json" } : undefined, body: hasBody ? JSON.stringify(body) : undefined });
+  let response: Response;
+  try {
+    response = await fetch(`${API}${path}`, { method: hasBody ? "POST" : "GET", credentials: "include", headers: hasBody ? { "Content-Type": "application/json" } : undefined, body: hasBody ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new Error(`Can't reach the API at ${API}. Check that the backend is running, then retry.`);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${response.status})`);
   return data;
@@ -157,6 +162,20 @@ export default function Home() {
     finally { setBusy(false); }
   }
 
+  async function runQuestion() {
+    if (!question.trim() || busy) return;
+    setBusy(true); setError("");
+    try {
+      if (selectedDatabaseId === null) throw new Error("Select a saved database before asking a question.");
+      const data = await request("/query/ask", { question: question.trim(), db_id: selectedDatabaseId }) as Result;
+      setResult(data); setTab(data.error ? "sql" : "results");
+      setNotice(data.answer == null ? "Only one SELECT operation can be performed per query." : "");
+      setHistory((items) => [{ question: data.question, answer: data.answer || data.error || "Query completed", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }, ...items]);
+      setQuestion("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not run your question"); }
+    finally { setBusy(false); }
+  }
+
   function toggleVoiceInput() {
     if (listening) {
       recognitionRef.current?.stop();
@@ -230,12 +249,7 @@ export default function Home() {
     function handleShortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && connected && selectedDatabaseId !== null && question.trim() && !busy) {
         event.preventDefault();
-        void request("/query/ask", { question: question.trim(), db_id: selectedDatabaseId }).then((data: Result) => {
-          setResult(data); setTab(data.error ? "sql" : "results");
-          setNotice(data.answer == null ? "Only one SELECT operation can be performed per query." : "");
-          setHistory((items) => [{ question: data.question, answer: data.answer || data.error || "Query completed", time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }, ...items]);
-          setQuestion(""); setError("");
-        }).catch((e: unknown) => setError(e instanceof Error ? e.message : "Could not run your question"));
+        void runQuestion();
       }
     }
     window.addEventListener("keydown", handleShortcut);
@@ -249,7 +263,7 @@ export default function Home() {
 
   return <main className="app-shell"><aside className="sidebar"><div className="side-brand"><button type="button" className="brand-home" onClick={() => { setResult(null); setQuestion(""); setError(""); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label="Chat to SQL home"><span className="brand-mark"><Layers3 size={19}/></span><span>Chat to SQL</span></button><button className="collapse-button" aria-label="Toggle sidebar"><Command size={15}/></button></div><button className="new-query" onClick={() => { setResult(null); setQuestion(""); }}><Plus size={16}/> New query <span>âŒ˜ K</span></button><div className="nav-label">WORKSPACE</div><button className="nav-item active"><MessageSquareText size={17}/> Ask your data</button><button className="nav-item" onClick={() => { setShowConnection(true); void refreshDatabases(); }}><Database size={17}/> Database <span className={`nav-status ${connected ? "good" : ""}`}/></button><div className="history-heading"><span className="nav-label">RECENT</span><Clock3 size={14}/></div><div className="history-list">{history.length ? history.map((item, i) => <button className="history-item" key={`${item.time}-${i}`} onClick={() => setQuestion(item.question)}><span className="history-bullet"/>{item.question}</button>) : <p className="empty-history">Your queries will show up here.</p>}</div><div className="sidebar-bottom"><button type="button" className="plan-card" onClick={() => { setShowConnection(true); void refreshDatabases(); }}><span className="plan-icon"><Activity size={15}/></span><span className="plan-copy"><b>Your workspace</b><span>{connected ? "Database connected" : "Connect a database to begin"}</span></span><ArrowRight size={14}/></button><div className="profile-row"><span className="profile-avatar">{email.charAt(0).toUpperCase() || "U"}</span><span className="profile-info"><b>{email.split("@")[0] || "Your account"}</b><small>Personal workspace</small></span><button className="logout-button" onClick={() => void logout()} aria-label="Log out"><LogOut size={16}/></button></div></div></aside>
     <section className="main-panel"><header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <b>Ask your data</b></div><div className="top-actions"><div className="connection-indicator"><span className={`status-dot ${connected ? "online" : ""}`}/>{connected ? `${savedConnections} saved` : "No database"}</div><button className="theme-toggle" onClick={() => setDarkMode((mode) => !mode)} aria-label={darkMode ? "Switch to day mode" : "Switch to night mode"} title={darkMode ? "Switch to day mode" : "Switch to night mode"}>{darkMode ? <Sun size={15}/> : <Moon size={15}/>}<span>{darkMode ? "Day" : "Night"}</span></button><span className="top-avatar">{email.charAt(0).toUpperCase() || "U"}</span><button className="top-logout" onClick={() => void logout()} title="Log out"><LogOut size={15}/><span>Log out</span></button></div></header>{notice && <div className="notification-toast" role="status"><CircleHelp size={16}/><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss notification"><X size={15}/></button></div>}<div className="workspace-scroll"><div className="work-area"><div className="page-heading"><div><span className="eyebrow"><span className="eyebrow-dot"/> CHAT TO SQL</span><h1>Ask your data<span className="heading-period">.</span></h1><p>Turn questions into insights. No SQL required.</p></div><button className="connect-button" onClick={() => { setShowConnection(true); void refreshDatabases(); }}><Database size={16}/>{connected ? `Manage database (${savedConnections})` : "Connect database"}<ChevronDown size={14}/></button></div>
-      {error && !showConnection && <div className="error-banner page-error"><CircleHelp size={15}/>{error}</div>}
+      {error && !showConnection && <div className="error-banner page-error" role="alert"><CircleHelp size={15}/><span>{error}</span><button type="button" onClick={() => void refreshDatabases()} disabled={loadingConnections}><Activity size={14}/> {loadingConnections ? "Retrying…" : "Retry"}</button></div>}
       {!connected && !loadingConnections && <div className="connect-callout"><div className="callout-icon"><Database size={19}/></div><div className="callout-copy"><b>First, connect your database</b><span>Add a database connection to start asking questions about your data.</span></div><button className="callout-button" onClick={() => setShowConnection(true)}>Connect database <ArrowRight size={15}/></button><button className="callout-close" aria-label="Dismiss"><X size={16}/></button></div>}
       {loadingConnections && <div className="database-list-card"><div className="database-list-heading"><Database size={16}/><b>Loading your databasesâ€¦</b></div></div>}
       {connected && selectedDatabase && <section className="database-list-card active-database-card"><div className="database-list-heading"><div><Database size={16}/><b>Active database</b><span>Selected</span></div><button onClick={() => { setShowConnection(true); void refreshDatabases(); }}>Change database</button></div><div className="active-database-summary"><span className="database-list-icon"><Database size={16}/></span><span className="database-list-name"><b>{selectedDatabase.name}</b><small>Connection ID {selectedDatabase.id}</small></span></div></section>}
