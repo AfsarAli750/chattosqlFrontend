@@ -28,7 +28,9 @@ async function request(path: string, body?: unknown) {
   } catch {
     throw new Error(`Can't reach the API at ${API}. Check that the backend is running, then retry.`);
   }
-  const data = await response.json().catch(() => ({}));
+  const responseText = await response.text();
+  let data: unknown = {};
+  try { data = responseText ? JSON.parse(responseText) : {}; } catch { data = {}; }
   if (!response.ok) {
     const detail = data && typeof data === "object" ? (data as { detail?: unknown }).detail : undefined;
     if (typeof detail === "string") throw new Error(detail);
@@ -42,6 +44,8 @@ async function request(path: string, body?: unknown) {
       });
       if (messages.length) throw new Error(messages.join("; "));
     }
+    if (detail !== undefined) throw new Error(typeof detail === "object" ? JSON.stringify(detail) : String(detail));
+    if (responseText.trim()) throw new Error(responseText.trim().slice(0, 1000));
     throw new Error(`Request failed (${response.status})`);
   }
   return data;
