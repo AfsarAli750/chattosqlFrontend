@@ -29,7 +29,21 @@ async function request(path: string, body?: unknown) {
     throw new Error(`Can't reach the API at ${API}. Check that the backend is running, then retry.`);
   }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${response.status})`);
+  if (!response.ok) {
+    const detail = data && typeof data === "object" ? (data as { detail?: unknown }).detail : undefined;
+    if (typeof detail === "string") throw new Error(detail);
+    if (Array.isArray(detail)) {
+      const messages = detail.flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const issue = item as { loc?: unknown[]; msg?: unknown };
+        const field = Array.isArray(issue.loc) ? issue.loc.filter((part) => part !== "body").join(" → ") : "";
+        const message = typeof issue.msg === "string" ? issue.msg : "Invalid value";
+        return [`${field ? `${field}: ` : ""}${message}`];
+      });
+      if (messages.length) throw new Error(messages.join("; "));
+    }
+    throw new Error(`Request failed (${response.status})`);
+  }
   return data;
 }
 
