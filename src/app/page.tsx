@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ArrowDownToLine, ArrowRight, Braces, Check, ChevronDown, CircleHelp, Clock3, Command, Database, Eye, EyeOff, FileCode2, KeyRound, Layers3, LogOut, MessageSquareText, Mic, Moon, Plus, Send, ShieldCheck, Sparkles, Sun, Table2, X } from "lucide-react";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 type Result = { question: string; sql_query?: string; query_result?: unknown; answer?: string; error?: string | null };
 type HistoryItem = { question: string; answer: string; time: string };
 type SavedConnection = { id: number; name: string };
@@ -21,7 +21,8 @@ type SpeechRecognitionLike = {
 };
 
 async function request(path: string, body?: unknown) {
-  const response = await fetch(`${API}${path}`, { method: body ? "POST" : "GET", credentials: "include", headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const hasBody = body !== undefined;
+  const response = await fetch(`${API}${path}`, { method: hasBody ? "POST" : "GET", credentials: "include", headers: hasBody ? { "Content-Type": "application/json" } : undefined, body: hasBody ? JSON.stringify(body) : undefined });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${response.status})`);
   return data;
@@ -109,7 +110,7 @@ export default function Home() {
   async function connectDatabase(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try {
-      await request("/query/database", { db_url: databaseUrl, name: databaseName });
+      await request("/query/database", { db_url: databaseUrl, database_name: databaseName });
       const savedDatabaseList = await request("/query/");
       const connections = parseConnections(savedDatabaseList);
       setDatabases(connections);
