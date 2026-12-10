@@ -76,7 +76,7 @@ export function AuthScreen({ darkMode, onToggleTheme, onAuthenticated }: AuthScr
             <span>{darkMode ? "Day mode" : "Night mode"}</span>
           </button>
           <span className="form-kicker">{authMode === "login" ? "WELCOME BACK" : "GET STARTED"}</span>
-          <h2>{authMode === "login" ? "Sign in to Queryly" : "Create your account"}</h2>
+          <h2>{authMode === "login" ? "Sign in to Chat to SQL" : "Create your account"}</h2>
           <p className="form-sub">{authMode === "login" ? "Your data is waiting for you." : "A better way to talk to your data."}</p>
 
           <form onSubmit={authenticate} className="auth-form">
@@ -119,7 +119,7 @@ export function AuthScreen({ darkMode, onToggleTheme, onAuthenticated }: AuthScr
           </form>
 
           <div className="auth-switch">
-            {authMode === "login" ? "New to Queryly?" : "Already have an account?"}
+            {authMode === "login" ? "New to Chat to SQL?" : "Already have an account?"}
             <button
               type="button"
               onClick={() => {
@@ -130,7 +130,7 @@ export function AuthScreen({ darkMode, onToggleTheme, onAuthenticated }: AuthScr
               {authMode === "login" ? "Create an account" : "Sign in"}
             </button>
           </div>
-          <div className="secure-note"><ShieldCheck size={15} /> Your credentials are encrypted and secure</div>
+          <div className="secure-note"><ShieldCheck size={15} /> Your password is securely hashed</div>
         </div>
       </section>
     </main>
