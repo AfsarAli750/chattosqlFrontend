@@ -11,7 +11,7 @@ export function TipsPanel() {
       </section>
       <div className="privacy-note">
         <ShieldCheck size={15} />
-        <span><b>Your data stays yours</b><small>Queries are read-only and your credentials are never exposed.</small></span>
+        <span><b>Read-only mode</b><small>Only SELECT queries are allowed. INSERT, UPDATE, DELETE, and other write operations are blocked.</small></span>
       </div>
       <div className="shortcut-note"><Command size={14} /> Tip: press <kbd>Ctrl</kbd><kbd>Enter</kbd> to run a query</div>
     </aside>

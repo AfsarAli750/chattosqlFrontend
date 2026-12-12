@@ -30,16 +30,16 @@ export function ResultsPanel({ result, rows, columns, tab, containerRef, onTabCh
       <div className="results-header">
         <div className="result-title">
           <span className="result-spark"><Sparkles size={15} /></span>
-          <b>{result ? "Query result" : "Your results"}</b>
-          {result && <span className="success-pill"><Check size={12} /> COMPLETE</span>}
+          <b>{result ? result.error ? "Query needs adjustment" : "Query result" : "Your results"}</b>
+          {result && !result.error && <span className="success-pill"><Check size={12} /> COMPLETE</span>}
         </div>
-        {result && <button type="button" className="export-button" onClick={exportRows}><ArrowDownToLine size={14} /> Export</button>}
+        {result && !result.error && <button type="button" className="export-button" onClick={exportRows}><ArrowDownToLine size={14} /> Export</button>}
       </div>
       <div className="result-tabs" aria-label="Query output">
         <button type="button" aria-pressed={tab === "results"} className={tab === "results" ? "selected" : ""} onClick={() => onTabChange("results")}>
           <Table2 size={14} /> Results {result && `(${rows.length})`}
         </button>
-        <button type="button" aria-pressed={tab === "sql"} className={tab === "sql" ? "selected" : ""} onClick={() => onTabChange("sql")}>
+        <button type="button" aria-pressed={tab === "sql"} className={tab === "sql" ? "selected" : ""} onClick={() => onTabChange("sql")} disabled={!result?.sql_query}>
           <Braces size={14} /> Generated SQL
         </button>
       </div>
@@ -49,8 +49,12 @@ export function ResultsPanel({ result, rows, columns, tab, containerRef, onTabCh
             {result.error ? (
               <div className="result-empty error-result">
                 <CircleHelp size={20} />
-                <b>We couldn't complete that query</b>
-                <span>{result.error}</span>
+                <b>{result.error === "Question cannot be answered using the schema"
+                  ? "This question isn't covered by your database"
+                  : "We couldn't complete that query"}</b>
+                <span>{result.error === "Question cannot be answered using the schema"
+                  ? "I couldn't match it to the available tables and columns. Try naming a table, field, or metric in your database."
+                  : result.error}</span>
               </div>
             ) : (
               <>

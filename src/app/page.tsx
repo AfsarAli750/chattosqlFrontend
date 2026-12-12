@@ -133,9 +133,17 @@ export default function Home() {
       setShowConnection(false);
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : "Could not save database connection";
-      setError(/invalid database url|could not connect|http 400|http 422/i.test(message)
-        ? `Your database URL may be incorrect or unreachable. ${message}`
-        : message);
+      if (/internal server error|http\s*5\d{2}\b|request failed\s*\(5\d{2}\)/i.test(message)) {
+        setError(
+          "Could not verify this database connection. Your URL or credentials may be incorrect, " +
+          "or the database server may be unavailable. Check the URL, username, password, hostname, port, " +
+          "and database name, then try again.",
+        );
+      } else {
+        setError(/invalid database url|could not connect|http 400|http 422/i.test(message)
+          ? `Your database URL may be incorrect or unreachable. ${message}`
+          : message);
+      }
     } finally {
       setBusy(false);
     }
@@ -157,8 +165,8 @@ export default function Home() {
         db_id: selectedDatabaseId,
       }));
       setResult(queryResult);
-      setTab(queryResult.error ? "sql" : "results");
-      setNotice(queryResult.answer == null ? "Only one SELECT operation can be performed per query." : "");
+      setTab("results");
+      setNotice("");
       setHistory((items) => [{
         question: queryResult.question,
         answer: queryResult.answer || queryResult.error || "Query completed",
