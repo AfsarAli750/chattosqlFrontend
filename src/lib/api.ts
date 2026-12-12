@@ -13,8 +13,9 @@ export async function request(path: string, body?: unknown): Promise<unknown> {
       headers: hasBody ? { "Content-Type": "application/json" } : undefined,
       body: hasBody ? JSON.stringify(body) : undefined,
     });
-  } catch {
-    throw new Error("Can't reach the frontend API proxy. Check that the frontend server is running, then retry.");
+  } catch (reason) {
+    const networkError = reason instanceof Error && reason.message ? ` (${reason.message})` : "";
+    throw new Error(`Could not connect to the frontend API${networkError}. Make sure the frontend server is running and try again.`);
   }
 
   const responseText = await response.text();
@@ -27,21 +28,34 @@ export async function request(path: string, body?: unknown): Promise<unknown> {
 
   if (!response.ok) {
     const detail = data && typeof data === "object" ? (data as { detail?: unknown }).detail : undefined;
-    if (typeof detail === "string") throw new Error(detail);
+    if (typeof detail === "string") {
+      throw new Error(`${detail}${response.status ? ` (HTTP ${response.status})` : ""}`);
+    }
 
     if (Array.isArray(detail)) {
       const messages = detail.flatMap((item) => {
         if (!item || typeof item !== "object") return [];
-        const issue = item as { loc?: unknown[]; msg?: unknown };
-        const field = Array.isArray(issue.loc) ? issue.loc.filter((part) => part !== "body").join(" → ") : "";
-        const message = typeof issue.msg === "string" ? issue.msg : "Invalid value";
-        return [`${field ? `${field}: ` : ""}${message}`];
+        const issue = item as { loc?: unknown[]; msg?: unknown; type?: unknown };
+        const field = Array.isArray(issue.loc)
+          ? issue.loc.filter((part) => part !== "body").join(" → ")
+          : "";
+        const message = typeof issue.msg === "string"
+          ? issue.msg
+          : typeof issue.type === "string"
+            ? issue.type.replace(/_/g, " ")
+            : "Invalid value";
+        return [field ? `${field}: ${message}` : message];
       });
-      if (messages.length) throw new Error(messages.join("; "));
+      if (messages.length) {
+        throw new Error(`Request rejected (HTTP ${response.status}): ${messages.join("; ")}`);
+      }
     }
 
-    if (detail !== undefined) throw new Error(typeof detail === "object" ? JSON.stringify(detail) : String(detail));
-    if (responseText.trim()) throw new Error(responseText.trim().slice(0, 1000));
+    if (detail !== undefined) {
+      const detailText = typeof detail === "object" ? JSON.stringify(detail) : String(detail);
+      throw new Error(`${detailText} (HTTP ${response.status})`);
+    }
+    if (responseText.trim()) throw new Error(`${responseText.trim().slice(0, 1000)} (HTTP ${response.status})`);
     if (response.status === 422) {
       throw new Error("The server rejected the request (422). Check the required fields and try again.");
     }

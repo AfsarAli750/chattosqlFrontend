@@ -69,7 +69,7 @@ export default function Home() {
     setEmail(authenticatedEmail);
     setSignedIn(true);
     try {
-      window.localStorage.setItem("queryly:email", authenticatedEmail);
+      window.localStorage.setItem("chat-to-sql:email", authenticatedEmail);
       await loadConnections(false);
     } catch {
       setDatabases([]);
@@ -81,7 +81,7 @@ export default function Home() {
   const refreshDatabases = useCallback(async () => {
     try {
       const connections = await loadConnections();
-      window.localStorage.setItem(`queryly:database-connected:${email.toLowerCase()}`, String(connections.length > 0));
+      window.localStorage.setItem(`chat-to-sql:database-connected:${email.toLowerCase()}`, String(connections.length > 0));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not load saved databases");
     }
@@ -104,8 +104,8 @@ export default function Home() {
       setError("Enter a name for this connection.");
       return;
     }
-    if (!/^[a-z][a-z\d+.-]*:\/\/\S+$/i.test(trimmedDatabaseUrl)) {
-      setError("Enter a full SQLAlchemy URL, such as postgresql+psycopg://... or sqlite:///...");
+    if (!/^postgresql\+psycopg:\/\/\S+$/i.test(trimmedDatabaseUrl)) {
+      setError("Your database URL is invalid. Enter a PostgreSQL URL like postgresql+psycopg://user:password@host:5432/database.");
       return;
     }
 
@@ -127,12 +127,15 @@ export default function Home() {
 
       setDatabases((current) => [connection, ...current.filter((item) => item.id !== connection.id)]);
       setSelectedDatabaseId(connection.id);
-      window.localStorage.setItem(`queryly:database-connected:${email.toLowerCase()}`, "true");
+      window.localStorage.setItem(`chat-to-sql:database-connected:${email.toLowerCase()}`, "true");
       setDatabaseName("");
       setDatabaseUrl("");
       setShowConnection(false);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not save database connection");
+      const message = reason instanceof Error ? reason.message : "Could not save database connection";
+      setError(/invalid database url|could not connect|http 400|http 422/i.test(message)
+        ? `Your database URL may be incorrect or unreachable. ${message}`
+        : message);
     } finally {
       setBusy(false);
     }
@@ -182,7 +185,7 @@ export default function Home() {
       return;
     }
     stopVoiceInput();
-    window.localStorage.removeItem("queryly:email");
+    window.localStorage.removeItem("chat-to-sql:email");
     setSignedIn(false);
     setDatabases([]);
     setSelectedDatabaseId(null);
@@ -213,8 +216,13 @@ export default function Home() {
   }
 
   useEffect(() => {
-    setDarkMode(window.localStorage.getItem("queryly:theme") === "dark");
-    const savedEmail = window.localStorage.getItem("queryly:email");
+    setDarkMode(window.localStorage.getItem("chat-to-sql:theme") === "dark");
+    const savedEmail = window.localStorage.getItem("chat-to-sql:email")
+      ?? window.localStorage.getItem("queryly:email");
+    if (savedEmail) window.localStorage.setItem("chat-to-sql:email", savedEmail);
+    Object.keys(window.localStorage)
+      .filter((key) => key.startsWith("queryly:"))
+      .forEach((key) => window.localStorage.removeItem(key));
     if (savedEmail) setEmail(savedEmail);
 
     void loadConnections(false)
@@ -227,7 +235,7 @@ export default function Home() {
   useEffect(() => {
     if (!themeLoaded) return;
     document.documentElement.dataset.theme = darkMode ? "dark" : "light";
-    window.localStorage.setItem("queryly:theme", darkMode ? "dark" : "light");
+    window.localStorage.setItem("chat-to-sql:theme", darkMode ? "dark" : "light");
   }, [darkMode, themeLoaded]);
 
   useEffect(() => {

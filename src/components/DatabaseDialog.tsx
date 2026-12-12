@@ -88,7 +88,7 @@ export function DatabaseDialog({
         </div>
         <span className="form-kicker">YOUR DATA SOURCE</span>
         <h2 id="database-dialog-title">Connect a database</h2>
-        <p className="modal-description">Paste a SQLAlchemy connection URL. Use a read-only database user for safer queries.</p>
+        <p className="modal-description">Paste a PostgreSQL SQLAlchemy connection URL. Use a read-only database user for safer queries.</p>
 
         <div className="manager-databases">
           <div className="manager-list-title">
@@ -139,13 +139,13 @@ export function DatabaseDialog({
             required
             disabled={busy}
           />
-          <div className="url-hint"><ShieldCheck size={14} /> Use a full SQLAlchemy URL, such as PostgreSQL or sqlite:///./database.db.</div>
+          <div className="url-hint"><ShieldCheck size={14} /> Use a PostgreSQL URL: postgresql+psycopg://user:password@host:5432/database.</div>
           {error && <InlineError message={error} />}
           <button className="primary-button modal-submit" disabled={busy}>
             {busy ? "Saving..." : "Save connection"}<ArrowRight size={16} />
           </button>
         </form>
-        <div className="supported-databases"><span>SQLITE</span><span>POSTGRESQL</span><span>MYSQL</span><span>AND MORE</span></div>
+        <div className="supported-databases"><span>POSTGRESQL</span><span>PSYCOPG</span></div>
       </section>
     </div>
   );
