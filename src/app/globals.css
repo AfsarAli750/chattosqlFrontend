@@ -98,6 +98,126 @@ html[data-theme="dark"] .primary-button,html[data-theme="dark"] .ask-button{back
 /* Login screen contrast and form polish */
 .auth-brand,.mobile-brand,.auth-copy h1,.auth-form-wrap h2{font-family:Inter,sans-serif}
 .auth-visual{background:radial-gradient(ellipse at 86% 82%,#e0e9df 0,transparent 39%),#edf3ec}
+
+@media(max-width:960px){
+  .sidebar{width:205px;flex-basis:205px}
+  .workspace-scroll{padding:0 20px}
+  .query-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  .suggestions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .suggestions button{min-height:60px}
+  .tips-column{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+  .tips-card{grid-row:span 2}
+  .auth-shell{grid-template-columns:minmax(0,1fr)}
+  .auth-visual{display:none}
+  .auth-panel{min-height:100vh;padding:32px}
+}
+
+@media(max-width:760px){
+  .app-shell{min-height:100dvh;flex-direction:column}
+  .sidebar{
+    position:sticky;
+    top:0;
+    z-index:5;
+    width:100%;
+    min-height:58px;
+    height:58px;
+    flex:0 0 58px;
+    flex-direction:row;
+    align-items:center;
+    gap:8px;
+    padding:8px 14px;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+  .side-brand{flex:0 0 auto;padding:0;margin:0 auto 0 0}
+  .brand-home>span:nth-child(2){display:inline}
+  .collapse-button,.sidebar>.nav-label,.sidebar>.nav-item.active,.history-heading,.history-list,.sidebar-bottom{display:none}
+  .new-query{
+    width:auto;
+    height:38px;
+    flex:0 0 auto;
+    justify-content:center;
+    padding:0 10px;
+    font-size:12px;
+  }
+  .new-query>span{display:none}
+  .sidebar>.nav-item:not(.active){
+    display:flex;
+    width:auto;
+    height:38px;
+    flex:0 0 auto;
+    align-items:center;
+    gap:7px;
+    padding:0 10px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .main-panel{width:100%;min-height:calc(100dvh - 58px)}
+  .topbar{height:50px;padding:0 16px}
+  .workspace-scroll{padding:0 18px}
+  .page-heading{padding:28px 0 20px;gap:14px}
+  .query-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  .tips-column{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .page-footer{gap:10px;flex-wrap:wrap}
+  .auth-panel{padding:25px}
+  .modal-backdrop{padding:12px}
+  .connection-modal{max-height:calc(100dvh - 24px);padding:20px}
+}
+
+@media(max-width:560px){
+  .topbar{padding:0 14px}
+  .breadcrumb{display:none}
+  .top-actions{gap:9px}
+  .connection-indicator{font-size:0}
+  .connection-indicator .status-dot{width:8px;height:8px}
+  .theme-toggle{width:34px;justify-content:center;padding:0}
+  .theme-toggle span,.top-avatar,.top-logout span{display:none}
+  .top-logout{width:32px;justify-content:center;padding:0}
+  .workspace-scroll{padding:0 14px}
+  .page-heading{align-items:center;padding:23px 0 17px}
+  .page-heading h1{font-size:26px}
+  .page-heading p{max-width:230px;line-height:1.45}
+  .connect-button{width:38px;height:38px;justify-content:center;padding:0;font-size:0;flex:0 0 auto}
+  .connect-button svg:last-child{display:none}
+  .connect-callout{align-items:flex-start;gap:9px;padding:11px}
+  .callout-copy{min-width:0}
+  .callout-button{margin-left:42px}
+  .callout-close{margin-left:auto}
+  .suggestions{grid-template-columns:minmax(0,1fr)}
+  .suggestions button{min-height:46px;font-size:11px;padding:8px 10px}
+  .tips-column{grid-template-columns:minmax(0,1fr)}
+  .tips-card{grid-row:auto}
+  .ask-card{padding:0 12px}
+  .ask-card-bottom{align-items:flex-start;flex-wrap:wrap;gap:10px}
+  .ask-card-bottom>span{width:100%;font-size:10px}
+  .ask-actions{width:100%;justify-content:flex-end}
+  .result-tabs{gap:12px;padding:0 10px}
+  .result-tabs button{font-size:9px}
+  .results-header{padding:0 10px}
+  .answer-box{margin:12px 10px 10px;padding:9px}
+  .table-wrap{margin:0 10px}
+  .rows-foot{padding-right:10px}
+  .result-empty{padding:18px 12px;text-align:center}
+  .page-footer{font-size:9px}
+  .auth-panel{padding:18px}
+  .auth-form-wrap{padding:24px 20px;border-radius:14px}
+  .mobile-brand{margin-bottom:24px}
+  .auth-form-wrap h2{font-size:26px}
+}
+
+@media(max-width:370px){
+  .sidebar{gap:6px;padding:8px 10px}
+  .brand-home>span:nth-child(2){display:none}
+  .new-query,.sidebar>.nav-item:not(.active){width:38px;padding:0;font-size:0}
+  .sidebar>.nav-item:not(.active){justify-content:center}
+  .workspace-scroll{padding:0 11px}
+  .page-heading h1{font-size:23px}
+  .page-heading p{font-size:11px}
+  .page-heading .eyebrow{font-size:9px}
+  .ask-button{padding:0 8px;font-size:11px}
+  .modal-backdrop{padding:8px}
+  .connection-modal{max-height:calc(100dvh - 16px);padding:17px}
+}
 .auth-copy h1{color:#263329}
 .auth-copy>p{color:#526255}
 .eyebrow,.form-kicker{color:#55795c}
